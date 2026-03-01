@@ -1,0 +1,208 @@
+// src/App.js
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Home from "./pages/Home";
+import Upload from "./pages/Upload";
+import Album from "./pages/Album";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import Navbar from "./components/Navbar";
+
+function App() {
+  return (
+    <Router>
+      <div className="bg-slate-900 text-blue-100 min-h-screen">
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/upload" element={<Upload />} />
+          <Route path="/album/:id" element={<Album />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+        </Routes>
+      </div>
+    </Router>
+  );
+}
+
+export default App;
+
+
+// src/components/Navbar.js
+import React from "react";
+import { Link } from "react-router-dom";
+import ThemeToggle from "./ThemeToggle";
+
+function Navbar() {
+  return (
+    <header className="flex justify-between items-center p-4 bg-slate-800">
+      <div className="flex items-center gap-2">
+        <img src="/nawras-logo.png" alt="شعار نورس" className="h-10 logo" />
+        <h1 className="text-2xl font-bold">نورس</h1>
+      </div>
+      <nav className="flex gap-4">
+        <Link to="/">الرئيسية</Link>
+        <Link to="/upload">رفع صورة</Link>
+        <Link to="/login">تسجيل دخول</Link>
+        <Link to="/signup">إنشاء حساب</Link>
+        <ThemeToggle />
+      </nav>
+    </header>
+  );
+}
+
+export default Navbar;
+
+
+// src/components/ThemeToggle.js
+import React, { useState, useEffect } from "react";
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(true);
+
+  useEffect(() => {
+    if (dark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [dark]);
+
+  return (
+    <button
+      onClick={() => setDark(!dark)}
+      className="bg-blue-600 px-3 py-1 rounded"
+    >
+      {dark ? "الوضع الفاتح" : "الوضع المظلم"}
+    </button>
+  );
+}
+
+export default ThemeToggle;
+
+
+// src/components/AlbumGrid.js
+import React from "react";
+
+function AlbumGrid({ count }) {
+  return (
+    <div className="grid grid-cols-4 gap-4">
+      {[...Array(count)].map((_, i) => (
+        <div key={i} className="bg-blue-800 h-24 rounded"></div>
+      ))}
+    </div>
+  );
+}
+
+export default AlbumGrid;
+
+
+// src/pages/Home.js
+import React from "react";
+import AlbumGrid from "../components/AlbumGrid";
+
+function Home() {
+  return (
+    <div className="p-6">
+      <h2 className="text-xl font-semibold mb-4">الأبرز</h2>
+      <AlbumGrid count={8} />
+
+      {["السفر", "العائلة", "الطبيعة"].map((album) => (
+        <section key={album} className="mb-6">
+          <div className="flex justify-between items-center mb-2">
+            <h3 className="text-lg font-semibold">{album}</h3>
+            <a href="#" className="text-blue-400 text-sm">عرض الكل</a>
+          </div>
+          <AlbumGrid count={4} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export default Home;
+
+
+// src/pages/Upload.js
+import React, { useState } from "react";
+
+function Upload() {
+  const [file, setFile] = useState(null);
+
+  const handleUpload = () => {
+    alert("تم رفع الصورة بنجاح!");
+  };
+
+  return (
+    <div className="p-6">
+      <h2 className="text-xl font-semibold mb-4">رفع صورة</h2>
+      <input type="file" onChange={(e) => setFile(e.target.files[0])} />
+      {file && <p className="mt-2">تم اختيار: {file.name}</p>}
+      <button
+        onClick={handleUpload}
+        className="bg-blue-600 px-4 py-2 rounded mt-4"
+      >
+        رفع الآن
+      </button>
+    </div>
+  );
+}
+
+export default Upload;
+
+
+// src/pages/Album.js
+import React from "react";
+import { useParams } from "react-router-dom";
+import AlbumGrid from "../components/AlbumGrid";
+
+function Album() {
+  const { id } = useParams();
+  return (
+    <div className="p-6">
+      <h2 className="text-xl font-semibold mb-4">الألبوم: {id}</h2>
+      <AlbumGrid count={12} />
+    </div>
+  );
+}
+
+export default Album;
+
+
+// src/pages/Login.js
+import React from "react";
+
+function Login() {
+  return (
+    <div className="p-6">
+      <h2 className="text-xl font-semibold mb-4">تسجيل دخول</h2>
+      <form className="flex flex-col gap-4">
+        <input type="email" placeholder="البريد الإلكتروني" className="p-2 rounded" />
+        <input type="password" placeholder="كلمة المرور" className="p-2 rounded" />
+        <button className="bg-blue-600 px-4 py-2 rounded">دخول</button>
+      </form>
+    </div>
+  );
+}
+
+export default Login;
+
+
+// src/pages/Signup.js
+import React from "react";
+
+function Signup() {
+  return (
+    <div className="p-6">
+      <h2 className="text-xl font-semibold mb-4">إنشاء حساب</h2>
+      <form className="flex flex-col gap-4">
+        <input type="text" placeholder="الاسم" className="p-2 rounded" />
+        <input type="email" placeholder="البريد الإلكتروني" className="p-2 rounded" />
+        <input type="password" placeholder="كلمة المرور" className="p-2 rounded" />
+        <button className="bg-blue-600 px-4 py-2 rounded">تسجيل</button>
+      </form>
+    </div>
+  );
+}
+
+export default Signup;
